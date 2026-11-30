@@ -1,6 +1,6 @@
 # vim: set ft=yaml.ansible:
 ---
-- name: Apply triere role to fe04
+- name: Apply triere role in full mode
   hosts: triere
   gather_subset: [ 'min' ]
   become: true

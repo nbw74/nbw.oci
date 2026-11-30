@@ -1,0 +1,14 @@
+# vim: set ft=yaml.ansible:
+---
+- name: Apply triere role for deploy user apps
+  hosts: triere
+  gather_subset: [ 'min' ]
+  become: true
+  diff: true
+
+  vars:
+    triere_no_root: true
+
+  roles:
+    - nbw.oci.triere
+...

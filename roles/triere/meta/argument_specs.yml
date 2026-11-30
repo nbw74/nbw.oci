@@ -3,6 +3,11 @@ argument_specs:
   main:
     short_description: The main entry point for the triere role.
     options:
+      triere_no_root:
+        type: bool
+        default: undefined
+        description: Reject deploy system (root) pods
+
       triere_pods:
         type: list
         elements: dict

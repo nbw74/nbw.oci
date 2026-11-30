@@ -1,4 +1,11 @@
 ---
+- name: "Check user validity | {{ _triere_pod.pod }}"
+  when:
+    - _triere_pod.user == 'root'
+    - triere_no_root is defined
+  fail:
+    msg: You cannot deploy system (root) pod
+
 # These file paths may seem suboptimal -- but trust me, it's necessary
 - name: "Set path and trigger facts | {{ _triere_pod.pod }}"
   set_fact:
@@ -18,6 +25,12 @@
       files:
         - "{{ _triere_pod.pod }}.yml"
         - "{{ _triere_pod.pod }}.yaml"
+
+- name: "Assert that pod has known yaml format | {{ _triere_pod.pod }}"
+  assert:
+    that:
+      - "_tpm.apiVersion | int == 1"
+    fail_msg: "Pod manifest has unknown API version ({{ _triere_pod.apiVersion }}), only apiVersion=1 is supported"
 
 - name: "Assert that pod name is consistent between filename and metadata | {{ _triere_pod.pod }}"
   assert:
