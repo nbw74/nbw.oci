@@ -5,7 +5,6 @@ argument_specs:
     options:
       triere_no_root:
         type: bool
-        default: undefined
         description: Reject deploy system (root) pods
 
       triere_pods:

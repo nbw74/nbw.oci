@@ -30,7 +30,7 @@
   assert:
     that:
       - "_tpm.apiVersion | int == 1"
-    fail_msg: "Pod manifest has unknown API version ({{ _triere_pod.apiVersion }}), only apiVersion=1 is supported"
+    fail_msg: "Pod manifest has unknown API version ({{ _tpm.apiVersion }}), only apiVersion=1 is supported"
 
 - name: "Assert that pod name is consistent between filename and metadata | {{ _triere_pod.pod }}"
   assert:
