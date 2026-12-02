@@ -42,12 +42,17 @@ PodmanArgs=--exit-policy=continue
 {%    include 'includes/1.j2' %}
 {%  endwith %}
 {% endif %}
-{% if _tpm.spec.iniSections.service is defined %}
+{% if _tpm.spec.iniSections.service is defined or _triere_pod.user == 'root' %}
 
 [Service]
-{%  with _i =  _tpm.spec.iniSections.service %}
+{%  if _triere_pod.user == 'root' %}
+ExecStartPost=/usr/local/libexec/triere/nftfix.sh
+{%  endif %}
+{%  if _tpm.spec.iniSections.service is defined %}
+{%    with _i =  _tpm.spec.iniSections.service %}
 {%    include 'includes/1.j2' %}
-{%  endwith %}
+{%    endwith %}
+{%  endif %}
 {% endif %}
 
 [Install]

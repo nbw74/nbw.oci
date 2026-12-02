@@ -29,8 +29,8 @@
 - name: "Assert that pod has known yaml format | {{ _triere_pod.pod }}"
   assert:
     that:
-      - "_tpm.apiVersion | int == 1"
-    fail_msg: "Pod manifest has unknown API version ({{ _tpm.apiVersion }}), only apiVersion=1 is supported"
+      - "_tpm.apiVersion | d(0) | int == 1"
+    fail_msg: "Pod manifest has unknown API version ({{ _tpm.apiVersion | d(0) }}), only apiVersion=1 is supported"
 
 - name: "Assert that pod name is consistent between filename and metadata | {{ _triere_pod.pod }}"
   assert:

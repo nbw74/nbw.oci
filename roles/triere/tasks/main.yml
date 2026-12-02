@@ -1,7 +1,7 @@
 ---
 - name: Podman installed
   package:
-    name: podman
+    name: [ 'podman', 'jq' ]
 
 - name: Podman plugins installed
   when: ansible_distribution_major_version|int <= 9
@@ -18,10 +18,21 @@
       - "{{ role_path }}/tasks"
       skip: true
 
-- name: Create homes basedir
+- name: Create required dirs
+  loop:
+    - /usr/local/libexec/triere
+    - "{{ triere_homes_basedir }}"
   file:
-    path: "{{ triere_homes_basedir }}"
+    path: "{{ item }}"
     state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Copy nftfix script
+  copy:
+    src: usr/local/libexec/triere/nftfix.sh
+    dest: /usr/local/libexec/triere/nftfix.sh
     owner: root
     group: root
     mode: "0755"
