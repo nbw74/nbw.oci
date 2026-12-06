@@ -41,4 +41,8 @@
 - name: "Include present/absent tasks | {{ _triere_pod.pod }}"
   include_tasks:
     file: "pod/{{ _triere_pod.state | d(true) | ternary('present', 'absent') }}.yml"
+  vars:
+    _triere_pod_name: "{{ _triere_pod.pod }}"
+    _triere_pod_user: "{{ _triere_pod.user }}"
+    _triere_pod_is_ingress: false
 ...

@@ -1,5 +1,5 @@
 ---
-- name: "Include tasks for creating hostPath directories | {{ _triere_pod.pod ~ ':' ~ _tcm.name }}"
+- name: "Include tasks for creating hostPath directories | {{ _triere_pod_name ~ ':' ~ _tcm.name }}"
   loop: "{{ _tcm.volumes.hostPath | d([]) }}"
   loop_control:
     loop_var: _tcm_volume
@@ -7,7 +7,7 @@
   include_tasks:
     file: host_path.yml
 
-- name: "Include cfgFile templating tasks | {{ _triere_pod.pod ~ ':' ~ _tcm.name }}"
+- name: "Include cfgFile templating tasks | {{ _triere_pod_name ~ ':' ~ _tcm.name }}"
   loop: "{{ _tcm.volumes.cfgFile | d([]) }}"
   loop_control:
     loop_var: _tcm_cfg
@@ -15,7 +15,7 @@
   include_tasks:
     file: cfg_file.yml
 
-- name: "Include env files templating tasks | {{ _triere_pod.pod ~ ':' ~ _tcm.name }}"
+- name: "Include env files templating tasks | {{ _triere_pod_name ~ ':' ~ _tcm.name }}"
   loop: "{{ _tcm.envFile | d([]) }}"
   loop_control:
     loop_var: _tcm_env
@@ -23,12 +23,19 @@
   include_tasks:
     file: env_file.yml
 
-- name: "Template container unit-file | {{ _triere_pod.pod ~ ':' ~ _tcm.name }}"
+- name: "Include ingress tasks | {{ _triere_pod_name ~ ':' ~ _tcm.name }}"
+  when:
+    - _triere_pod_is_ingress
+    - _tcm.image is search('angie|nginx')
+  include_tasks:
+    file: ingress.yml
+
+- name: "Template container unit-file | {{ _triere_pod_name ~ ':' ~ _tcm.name }}"
   template:
     src: container.j2
     dest: "{{ _triere_pod_app_dir }}/{{ _tpm.metadata.name }}-{{ _tcm.name }}.container"
     force: "{{ _triere_pod.immutable | d(false) | ternary(false, true) }}"
-    owner: "{{ _triere_pod.user }}"
-    group: "{{ _triere_pod.user }}"
+    owner: "{{ _triere_pod_user }}"
+    group: "{{ _triere_pod_user }}"
     mode: "0640"
 ...

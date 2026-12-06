@@ -2,11 +2,11 @@
 - name: Module defaults block
   module_defaults:
     template:
-      owner: "{{ _triere_pod.user }}"
-      group: "{{ _triere_pod.user }}"
+      owner: "{{ _triere_pod_user }}"
+      group: "{{ _triere_pod_user }}"
       mode: "0640"
   block:
-    - name: "Template images unit-files | {{ _triere_pod.pod }}"  # noqa risky-file-permissions
+    - name: "Template images unit-files | {{ _triere_pod_name }}"  # noqa risky-file-permissions
       loop: "{{ _tpm.spec.containers | map(attribute='image') | list | unique }}"
       loop_control:
         loop_var: _img
@@ -14,16 +14,16 @@
         src: image.j2
         dest: "{{ _triere_pod_app_dir }}/{{ _tpm.metadata.name }}-{{ (_img | hash('sha1'))[:8] }}.image"
 
-    - name: "Template pod unit-file | {{ _triere_pod.pod }}"  # noqa risky-file-permissions
+    - name: "Template pod unit-file | {{ _triere_pod_name }}"  # noqa risky-file-permissions
       template:
         src: pod.j2
-        dest: "{{ _triere_pod_app_dir }}/{{ _triere_pod.pod }}.pod"
+        dest: "{{ _triere_pod_app_dir }}/{{ _triere_pod_name }}.pod"
         force: "{{ _triere_pod.immutable | d(false) | ternary(false, true) }}"
 
     - name: Network conditional block
       when: _tpm.spec.network is defined
       block:
-        - name: "Read network manifest | {{ _triere_pod.pod }}"
+        - name: "Read network manifest | {{ _triere_pod_name }}"
           include_vars:
             file: "{{ item }}"
             name: _tnm
@@ -36,13 +36,13 @@
                 - "{{ _tpm.spec.network }}.yaml"
               skip: "{{ _tpm.spec.network is not defined }}"
 
-        - name: "Assert that network has known yaml format | {{ _triere_pod.pod }}"
+        - name: "Assert that network has known yaml format | {{ _triere_pod_name }}"
           assert:
             that:
               - "_tnm.apiVersion | d(0) | int == 1"
             fail_msg: "Network manifest has unknown API version ({{ _triere_pod.apiVersion | d(0) }}), only apiVersion=1 is supported"
 
-        - name: "Template network unit-file | {{ _triere_pod.pod }}"  # noqa risky-file-permissions
+        - name: "Template network unit-file | {{ _triere_pod_name }}"  # noqa risky-file-permissions
           template:
             src: network.j2
             dest: "{{ _triere_pod_app_dir }}/{{ _tpm.spec.network }}.network"

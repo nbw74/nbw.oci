@@ -1,13 +1,13 @@
 ---
 - name: Become and module_defaults section
-  become_user: "{{ _triere_pod.user }}"
+  become_user: "{{ _triere_pod_user }}"
   become: true
   module_defaults:
     systemd_service:
       state: stopped
-      scope: "{{ (_triere_pod.user == 'root') | ternary('system', 'user') }}"
+      scope: "{{ (_triere_pod_user == 'root') | ternary('system', 'user') }}"
   block:
-    - name: "Get quadlets info | {{ _triere_pod.pod }}"
+    - name: "Get quadlets info | {{ _triere_pod_name }}"
       register: __triere_quadlets_info
       containers.podman.podman_quadlet_info:
         kinds:
@@ -15,46 +15,46 @@
           - image
           - network
 
-    - name: "Print quadlet info | {{ _triere_pod.pod }}"
+    - name: "Print quadlet info | {{ _triere_pod_name }}"
       changed_when: true
       debug:
         verbosity: 1
         var: __triere_quadlets_info
 
-    - name: "Set fact about matched app | {{ _triere_pod.pod }}"
+    - name: "Set fact about matched app | {{ _triere_pod_name }}"
       set_fact:
         _triere_app: >-
-          {{ __triere_quadlets_info.quadlets | selectattr('App', 'match', '.' ~ _triere_pod.pod ~ '.app') }}
+          {{ __triere_quadlets_info.quadlets | selectattr('App', 'match', '.' ~ _triere_pod_name ~ '.app') }}
 
-    - name: "Pod service stopped | {{ _triere_pod.pod }}"
+    - name: "Pod service stopped | {{ _triere_pod_name }}"
       loop: "{{ _triere_app | selectattr('Name', 'search', '.pod') | map(attribute='UnitName') | list }}"
       loop_control:
         loop_var: _triere_app_pod
       systemd_service:
         name: "{{ _triere_app_pod }}"
 
-    - name: "Image services stopped | {{ _triere_pod.pod }}"
+    - name: "Image services stopped | {{ _triere_pod_name }}"
       loop: "{{ _triere_app | selectattr('Name', 'search', '.image') | map(attribute='UnitName') | list }}"
       loop_control:
         loop_var: _triere_app_image
       systemd_service:
         name: "{{ _triere_app_image }}"
 
-    - name: "Network services stopped | {{ _triere_pod.pod }}"
+    - name: "Network services stopped | {{ _triere_pod_name }}"
       loop: "{{ _triere_app | selectattr('Name', 'search', '.network') | map(attribute='UnitName') | list }}"
       loop_control:
         loop_var: _triere_app_network
       systemd_service:
         name: "{{ _triere_app_network }}"
 
-    - name: "Quadlet removed | {{ _triere_pod.pod }}"
+    - name: "Quadlet removed | {{ _triere_pod_name }}"
       register: __triere_quadlet_rm
       containers.podman.podman_quadlet:
-        name: "{{ _triere_pod.pod }}.pod"
+        name: "{{ _triere_pod_name }}.pod"
         state: absent
         force: false
 
-    - name: "Print podman_quadlet module output | {{ _triere_pod.pod }}"
+    - name: "Print podman_quadlet module output | {{ _triere_pod_name }}"
       when: __triere_quadlet_rm is changed
       changed_when: true
       debug:

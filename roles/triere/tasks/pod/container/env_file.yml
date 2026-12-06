@@ -1,19 +1,19 @@
 ---
-- name: "Template env file | {{ _triere_pod.pod ~ ':' ~ _tcm.name ~ ':' ~ _tcm_env }}"
+- name: "Template env file | {{ _triere_pod_name ~ ':' ~ _tcm.name ~ ':' ~ _tcm_env }}"
   no_log: "{{ triere_no_log_override | ternary(false, true) }}"
   register: __tcme_template
   template:
     src: "{{ lookup('first_found', _tcme_findme) }}"
     dest: "{{ _triere_pod_cfg_dir }}/{{ _tcm.name }}-{{ _tcm_env | basename | splitext | first }}.env"
-    owner: "{{  _triere_pod.user }}"
-    group: "{{  _triere_pod.user }}"
+    owner: "{{  _triere_pod_user }}"
+    group: "{{  _triere_pod_user }}"
     mode: "0640"
   vars:
     _tcme_findme:
       - "{{ inventory_dir }}/triere/env/{{ _tcm_env }}.j2"
       - "{{ inventory_dir }}/triere/env/{{ _tcm_env }}"
 
-- name: "Raise flag if env file changed | {{ _triere_pod.pod ~ ':' ~ _tcm.name ~ ':' ~ _tcm_env }}"
+- name: "Raise flag if env file changed | {{ _triere_pod_name ~ ':' ~ _tcm.name ~ ':' ~ _tcm_env }}"
   when: __tcme_template is changed
   set_fact:
     _triere_env_changed: true
