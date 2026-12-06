@@ -6,51 +6,38 @@ Description={{ _tpm.metadata.description }}
 Wants={{ _img_name }}.image
 After={{ _img_name }}.image
 {% endfor %}
-{% if  _tpm.spec.iniSections.unit is defined %}
-{%  with _i =  _tpm.spec.iniSections.unit %}
-{%    include 'includes/1.j2' %}
+{% if  _tpm.spec.unitOptions is defined %}
+{%  with _i =  _tpm.spec.unitOptions %}
+{%    include 'includes/los_loop.j2' %}
 {%  endwith %}
 {% endif %}
 
 [Pod]
 ServiceName=pod-{{ _tpm.metadata.name }}
-{% if _tpm.spec.iniSections.pod.network is not defined %}
-{%  if  _tpm.spec.network is defined %}
+{% if  _tpm.spec.network is defined %}
 Network={{ _tpm.spec.network }}.network
-{%  elif _triere_pod.user == 'root' %}
+{% elif _triere_pod.user == 'root' %}
 Network=bridge
-{%  else %}
+{% else %}
 Network=pasta:--ipv4-only
+{% endif %}
+{% for key, value in _tpm.spec | dictsort %}
+{%  if key not in [ 'containers', 'network', 'serviceOptions', 'unitOptions' ] %}
+{%    include 'includes/los_condition.j2' %}
 {%  endif %}
-{% endif %}
-{% if  _tpm.spec.publishPort is defined %}
-{%  with _port = _tpm.spec.publishPort %}
-{%    if _port | type_debug == 'list' %}
-{%	for item in _port %}
-PublishPort={{ item }}
-{%	endfor %}
-{%    else %}
-PublishPort={{ _port }}
-{%    endif %}
-{%  endwith %}
-{% endif %}
-{% if _tpm.spec.iniSections.pod.podmanArgs is not defined %}
+{% endfor %}
+{% if _tpm.spec.podmanArgs is not defined %}
 PodmanArgs=--exit-policy=continue
 {% endif %}
-{% if  _tpm.spec.iniSections.pod is defined %}
-{%  with _i =  _tpm.spec.iniSections.pod %}
-{%    include 'includes/1.j2' %}
-{%  endwith %}
-{% endif %}
-{% if _tpm.spec.iniSections.service is defined or _triere_pod.user == 'root' %}
+{% if _tpm.spec.serviceOptions is defined or _triere_pod.user == 'root' %}
 
 [Service]
 {%  if _triere_pod.user == 'root' %}
 ExecStartPost=/usr/local/libexec/triere/nftfix.sh
 {%  endif %}
-{%  if _tpm.spec.iniSections.service is defined %}
-{%    with _i =  _tpm.spec.iniSections.service %}
-{%    include 'includes/1.j2' %}
+{%  if _tpm.spec.serviceOptions is defined %}
+{%    with _i =  _tpm.spec.serviceOptions %}
+{%      include 'includes/los_loop.j2' %}
 {%    endwith %}
 {%  endif %}
 {% endif %}

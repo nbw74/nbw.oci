@@ -1,18 +1,14 @@
 # THIS FILE MANAGED BY ANSIBLE
 [Unit]
 Description={{ _tcm.description | d(_tpm.metadata.description) }}
-{% if  _tcm.iniSections.unit is defined %}
-{%  with _i =  _tcm.iniSections.unit %}
-{%    include 'includes/1.j2' %}
+{% if  _tcm.unitOptions is defined %}
+{%  with _i =  _tcm.unitOptions %}
+{%    include 'includes/los_loop.j2' %}
 {%  endwith %}
 {% endif %}
 
 [Container]
 Pod={{ _tpm.metadata.name }}.pod
-Image={{ _tcm.image }}
-{% if _tcm.autoUpdate | d(false) %}
-AutoUpdate=registry
-{% endif %}
 ContainerName={{ _tpm.metadata.name }}-{{ _tcm.name }}
 ServiceName=container-{{ _tpm.metadata.name }}-{{ _tcm.name }}
 {% if _tcm.env is defined %}
@@ -22,6 +18,11 @@ Environment="{{ key }}={{ value | replace('"', '\\"') | replace('\n', '\\n\\\n')
 {% endif %}
 {% for _tcme in _tcm.envFile | d([]) %}
 EnvironmentFile={{ _triere_pod_cfg_dir }}/{{ _tcm.name }}-{{ _tcme | basename | splitext | first }}.env
+{% endfor %}
+{% for key, value in _tcm | dictsort %}
+{%  if key not in [ 'description', 'env', 'envFile', 'name', 'serviceOptions', 'unitOptions', 'volumes' ] %}
+{%    include 'includes/los_condition.j2' %}
+{%  endif %}
 {% endfor %}
 {% if _tcm.volumes is defined %}
 {%  for _cfg in _tcm.volumes.cfgFile | d([]) %}
@@ -34,16 +35,11 @@ Volume={{ _path.path }}:{{ _path.mountPath }}{{ (_path.options is defined) | ter
 Volume={{ _vol.name }}:{{ _vol.mountPath }}{{ (_vol.options is defined) | ternary(':' ~ _vol.options | d(None), None) }}
 {%  endfor %}
 {% endif %}
-{% if  _tcm.iniSections.container is defined %}
-{%  with _i =  _tcm.iniSections.container %}
-{%    include 'includes/1.j2' %}
-{%  endwith %}
-{% endif %}
-{% if  _tcm.iniSections.service is defined %}
+{% if  _tcm.serviceOptions is defined %}
 
 [Service]
-{%  with _i =  _tcm.iniSections.service %}
-{%    include 'includes/1.j2' %}
+{%  with _i =  _tcm.serviceOptions %}
+{%    include 'includes/los_loop.j2' %}
 {%  endwith %}
 {% endif %}
 

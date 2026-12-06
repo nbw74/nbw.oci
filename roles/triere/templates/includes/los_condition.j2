@@ -1,4 +1,3 @@
-{%    for key, value in _i | dictsort %}
 {%	if value | type_debug == 'list' %}
 {%	  for _sub in value %}
 {{ key[0] | upper ~ key[1:] }}={{ _sub }}
@@ -6,4 +5,3 @@
 {%	else %}
 {{ key[0] | upper ~ key[1:] }}={{ value|string }}
 {%	endif %}
-{%    endfor %}
