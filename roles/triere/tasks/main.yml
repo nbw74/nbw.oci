@@ -13,7 +13,7 @@
   ansible.posix.sysctl:
     name: net.ipv4.ip_unprivileged_port_start
     sysctl_file: "/etc/sysctl.d/90-{{ triere__cn }}.conf"
-    value: '80'
+    value: '53'
 
 - name: OS-dependent tasks included
   include_tasks:

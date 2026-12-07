@@ -15,6 +15,8 @@
     _tcmi_findme:
       - "{{ inventory_dir }}/triere/ingress/{{ _tcmi.template | d(_tcmi.conf) }}.j2"
       - "{{ inventory_dir }}/triere/ingress/{{ _tcmi.template | d(_tcmi.conf) }}"
+      - "{{ inventory_dir }}/triere/{{ _triere_pod.pod }}/{{ _tcmi.template | d(_tcmi.conf) }}.j2"
+      - "{{ inventory_dir }}/triere/{{ _triere_pod.pod }}/{{ _tcmi.template | d(_tcmi.conf) }}"
     _triere_vars: "{{ _tcmi.vars }}"
 
 - name: "Find .conf and .inc files in inventory dir | {{ _triere_pod.pod ~ ':' ~ _tcm.name }}"
@@ -24,6 +26,7 @@
   find:
     paths:
       - "{{ inventory_dir }}/triere/ingress/{{ _triere_pod.pod }}"
+      - "{{ inventory_dir }}/triere/{{ _triere_pod.pod }}"
     file_type: file
     patterns: '*.conf,*.inc'
     recurse: true

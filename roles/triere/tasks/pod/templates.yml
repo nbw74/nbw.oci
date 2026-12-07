@@ -39,7 +39,7 @@
         - name: "Assert that network has known yaml format | {{ _triere_pod.pod }}"
           assert:
             that:
-              - "_tnm.apiVersion | d(0) | int == 1"
+              - "_tnm.apiVersion | d(None) == 'nbw.oci.triere/v1'"
             fail_msg: "Network manifest has unknown API version ({{ _triere_pod.apiVersion | d(0) }}), only apiVersion=1 is supported"
 
         - name: "Template network unit-file | {{ _triere_pod.pod }}"  # noqa risky-file-permissions
