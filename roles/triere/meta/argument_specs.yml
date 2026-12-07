@@ -68,4 +68,8 @@ argument_specs:
           shell:
             type: path
             default: /bin/bash
+
+      triere_reduce_unprivileged_port_start:
+        type: bool
+        default: false
 ...
