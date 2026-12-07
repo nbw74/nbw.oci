@@ -16,7 +16,7 @@ After={{ _img_name }}.image
 ServiceName=pod-{{ _tpm.metadata.name }}
 {% if  _tpm.spec.network is defined %}
 Network={{ _tpm.spec.network }}.network
-{% elif _triere_pod_user == 'root' %}
+{% elif _triere_pod.user == 'root' %}
 Network=bridge
 {% else %}
 Network=pasta:--ipv4-only
@@ -29,10 +29,10 @@ Network=pasta:--ipv4-only
 {% if _tpm.spec.podmanArgs is not defined %}
 PodmanArgs=--exit-policy=continue
 {% endif %}
-{% if _tpm.spec.serviceOptions is defined or _triere_pod_user == 'root' %}
+{% if _tpm.spec.serviceOptions is defined or _triere_pod.user == 'root' %}
 
 [Service]
-{%  if _triere_pod_user == 'root' %}
+{%  if _triere_pod.user == 'root' %}
 ExecStartPost=/usr/local/libexec/triere/nftfix.sh
 {%  endif %}
 {%  if _tpm.spec.serviceOptions is defined %}

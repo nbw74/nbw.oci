@@ -1,5 +1,5 @@
 ---
-- name: "Template defined ingress conf.d files | {{ _triere_pod_name ~ ':' ~ _tcm.name }}"
+- name: "Template defined ingress conf.d files | {{ _triere_pod.pod ~ ':' ~ _tcm.name }}"
   register: __tcmi_template_explicit
   loop: "{{ _triere_pod.ingress_servers | d([]) }}"
   loop_control:
@@ -8,8 +8,8 @@
   template:
     src: "{{ lookup('first_found', _tcmi_findme) }}"
     dest: "{{ _triere_pod_cfg_dir }}/{{ _tcmi.conf if _tcmi.conf.endswith('.conf') else _tcmi.conf ~ '.conf' }}"
-    owner: "{{ _triere_pod_user }}"
-    group: "{{ _triere_pod_user }}"
+    owner: "{{ _triere_pod.user }}"
+    group: "{{ _triere_pod.user }}"
     mode: "0644"
   vars:
     _tcmi_findme:
@@ -17,18 +17,18 @@
       - "{{ inventory_dir }}/triere/ingress/{{ _tcmi.template | d(_tcmi.conf) }}"
     _triere_vars: "{{ _tcmi.vars }}"
 
-- name: "Find .conf and .inc files in inventory dir | {{ _triere_pod_name ~ ':' ~ _tcm.name }}"
+- name: "Find .conf and .inc files in inventory dir | {{ _triere_pod.pod ~ ':' ~ _tcm.name }}"
   register: __tcmi_find
   delegate_to: localhost
   become: false
   find:
     paths:
-      - "{{ inventory_dir }}/triere/ingress/{{ _triere_pod_name }}"
+      - "{{ inventory_dir }}/triere/ingress/{{ _triere_pod.pod }}"
     file_type: file
     patterns: '*.conf,*.inc'
     recurse: true
 
-- name: "Template found .conf and .inc files | {{ _triere_pod_name ~ ':' ~ _tcm.name }}"
+- name: "Template found .conf and .inc files | {{ _triere_pod.pod ~ ':' ~ _tcm.name }}"
   register: __tcmi_template_implicit
   loop: "{{ __tcmi_find.files }}"
   loop_control:
@@ -37,18 +37,18 @@
   template:
     src: "{{ _tcmi_found_server.path }}"
     dest: "{{ _triere_pod_cfg_dir }}/{{ _tcmi_found_server.path | basename }}"
-    owner: "{{ _triere_pod_user }}"
-    group: "{{ _triere_pod_user }}"
+    owner: "{{ _triere_pod.user }}"
+    group: "{{ _triere_pod.user }}"
     mode: "0644"
 
-- name: "Check systemd unit presence | {{ _triere_pod_name ~ ':' ~ _tcm.name }}"
+- name: "Check systemd unit presence | {{ _triere_pod.pod ~ ':' ~ _tcm.name }}"
   register: __tcmi_svc_check
   failed_when: false
   community.general.systemd_info:
     unitname:
       - "container-{{ _tpm.metadata.name }}-{{ _tcm.name }}.service"
 
-- name: "Reload ingress container systemd-service | {{ _triere_pod_name ~ ':' ~ _tcm.name }}"
+- name: "Reload ingress container systemd-service | {{ _triere_pod.pod ~ ':' ~ _tcm.name }}"
   when:
     - __tcmi_template_explicit is changed or __tcmi_template_implicit is changed
     - __tcmi_svc_check['units']['container-' ~ _tpm.metadata.name ~ '-' ~ _tcm.name ~ '.service']['substate'] | d(None) == 'running'
@@ -56,7 +56,7 @@
     name: "container-{{ _tpm.metadata.name }}-{{ _tcm.name }}.service"
     state: reloaded
 
-- name: "Ensure trat ingress container systemd-service is started | {{ _triere_pod_name ~ ':' ~ _tcm.name }}"
+- name: "Ensure trat ingress container systemd-service is started | {{ _triere_pod.pod ~ ':' ~ _tcm.name }}"
   when: __tcmi_svc_check.msg | d(None) is not match('No units match')
   systemd_service:
     name: "container-{{ _tpm.metadata.name }}-{{ _tcm.name }}.service"

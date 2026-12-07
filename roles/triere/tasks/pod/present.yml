@@ -1,24 +1,24 @@
 ---
-- name: "Create env, cfg and app dir | {{ _triere_pod_name }}"
+- name: "Create env, cfg and app dir | {{ _triere_pod.pod }}"
   loop:
     - "{{ _triere_pod_cfg_dir }}"
     - "{{ _triere_pod_app_dir }}"
   file:
     path: "{{ item }}"
     state: directory
-    owner: "{{ _triere_pod_user }}"
-    group: "{{ _triere_pod_user }}"
+    owner: "{{ _triere_pod.user }}"
+    group: "{{ _triere_pod.user }}"
     mode: "0750"
 
-- name: "Include reconciliation tasks | {{ _triere_pod_name }}"
+- name: "Include reconciliation tasks | {{ _triere_pod.pod }}"
   include_tasks:
     file: recon.yml
 
-- name: "Include pod templating tasks | {{ _triere_pod_name }}"
+- name: "Include templating tasks | {{ _triere_pod.pod }}"
   include_tasks:
     file: templates.yml
 
-- name: "Include tasks loop for containers | {{ _triere_pod_name }}"
+- name: "Include tasks loop for containers | {{ _triere_pod.pod }}"
   loop: "{{ _tpm.spec.containers }}"
   loop_control:
     loop_var: _tcm
@@ -27,51 +27,51 @@
     file: container/main.yml
 
 - name: Become section
-  become_user: "{{ _triere_pod_user }}"
+  become_user: "{{ _triere_pod.user }}"
   become: true
   block:
-    - name: "Prune dangling images | {{ _triere_pod_name }}"
+    - name: "Prune dangling images | {{ _triere_pod.pod }}"
       containers.podman.podman_prune:
         image: true
         image_filters:
           dangling_only: true
 
-    - name: "Quadlet installed | {{ _triere_pod_name }}"
+    - name: "Quadlet installed | {{ _triere_pod.pod }}"
       ignore_errors: "{{ ansible_check_mode }}"
       register: __triere_quadlet
       containers.podman.podman_quadlet:
         src: "{{ _triere_pod_app_dir }}"
 
-    - name: "Print podman_quadlet module output | {{ _triere_pod_name }}"
+    - name: "Print podman_quadlet module output | {{ _triere_pod.pod }}"
       when: __triere_quadlet is changed
       changed_when: true
       debug:
         var: __triere_quadlet
 
-    - name: "Run podman quadlet generator for dry-run check | {{ _triere_pod_name }}"
+    - name: "Run podman quadlet generator for dry-run check | {{ _triere_pod.pod }}"
       register: __triere_generator_dryrun
       changed_when: false
       failed_when: false
       command:
         argv:
-          - "/usr/lib/systemd/{{ (_triere_pod_user == 'root') | ternary('system-generators/podman-system', 'user-generators/podman-user') }}-generator"
+          - "/usr/lib/systemd/{{ (_triere_pod.user == 'root') | ternary('system-generators/podman-system', 'user-generators/podman-user') }}-generator"
           - --dryrun
 
-    - name: "Print stderr and exit in case of failure | {{ _triere_pod_name }}"
+    - name: "Print stderr and exit in case of failure | {{ _triere_pod.pod }}"
       when: __triere_generator_dryrun.rc != 0
       fail:
         msg: "{{ __triere_generator_dryrun.stderr }}"
 
-    - name: "Service (re)started for pod changes update | {{ _triere_pod_name }}"
+    - name: "Service (re)started for pod changes update | {{ _triere_pod.pod }}"
       ignore_errors: "{{ ansible_check_mode }}"
       register: __triere_quadlet_svc
       systemd_service:
         name: "pod-{{ _tpm.metadata.name }}.service"
         # daemon_reload: "{{ __triere_quadlet is changed }}"
         state: "{{ (_triere_env_changed | d(false) or _triere_cfg_changed | d(false)) | ternary('restarted', 'started') }}"
-        scope: "{{ (_triere_pod_user == 'root') | ternary('system', 'user') }}"
+        scope: "{{ (_triere_pod.user == 'root') | ternary('system', 'user') }}"
 
-    - name: "Print status change from systemd_service module output | {{ _triere_pod_name }}"
+    - name: "Print status change from systemd_service module output | {{ _triere_pod.pod }}"
       when: __triere_quadlet_svc is changed
       changed_when: true
       debug:
