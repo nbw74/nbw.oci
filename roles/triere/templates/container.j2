@@ -8,11 +8,7 @@ Description={{ _tcm.description | d(_tpm.metadata.description) }}
 {% endif %}
 
 [Container]
-{% if _triere_pod_is_ingress %}
-Pod=ingress-{{ _tpm.metadata.name }}.pod
-{% else %}
 Pod={{ _tpm.metadata.name }}.pod
-{% endif %}
 ContainerName={{ _tpm.metadata.name }}-{{ _tcm.name }}
 ServiceName=container-{{ _tpm.metadata.name }}-{{ _tcm.name }}
 {% if _tcm.env is defined %}
@@ -39,7 +35,8 @@ Volume={{ _path.path }}:{{ _path.mountPath }}{{ (_path.options is defined) | ter
 Volume={{ _vol.name }}:{{ _vol.mountPath }}{{ (_vol.options is defined) | ternary(':' ~ _vol.options | d(None), None) }}
 {%  endfor %}
 {% endif %}
-{% for _triere_ingress_cfg_files_templated | d([]) %}
+{% for _tcmi in __tcmi_template_explicit.results | d([]) | union(__tcmi_template_implicit.results | d([])) %}
+Volume={{ _tcmi.invocation.module_args.dest }}:/etc/{{ _tcm.image | regex_search('angie|nginx') }}/conf.d/{{ _tcmi.invocation.module_args.dest | basename }}:ro
 {% endfor %}
 {% if  _tcm.serviceOptions is defined %}
 

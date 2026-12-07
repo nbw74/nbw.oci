@@ -37,6 +37,7 @@
           dangling_only: true
 
     - name: "Quadlet installed | {{ _triere_pod_name }}"
+      ignore_errors: "{{ ansible_check_mode }}"
       register: __triere_quadlet
       containers.podman.podman_quadlet:
         src: "{{ _triere_pod_app_dir }}"
@@ -62,6 +63,7 @@
         msg: "{{ __triere_generator_dryrun.stderr }}"
 
     - name: "Service (re)started for pod changes update | {{ _triere_pod_name }}"
+      ignore_errors: "{{ ansible_check_mode }}"
       register: __triere_quadlet_svc
       systemd_service:
         name: "pod-{{ _tpm.metadata.name }}.service"

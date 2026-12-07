@@ -39,7 +39,7 @@
 
 - name: Set intermediate variables I
   set_fact:
-    _triere_simple_users: "{{ triere_pods | selectattr('pod', 'defined') | map(attribute='user') | list | unique }}"
+    _triere_simple_users: "{{ triere_pods | map(attribute='user') | list | unique }}"
     _triere_users_custom_settings: "{{ triere_users_custom_settings | map(attribute='user') | list }}"
 
 - name: Set intermediate variable II
@@ -59,18 +59,10 @@
     file: user.yml
 
 - name: Include Pod loop
-  loop: "{{ triere_pods | selectattr('pod', 'defined') | list }}"
+  loop: "{{ triere_pods }}"
   loop_control:
     loop_var: _triere_pod
     label: "{{ _triere_pod.pod }}@{{ _triere_pod.user }}"
   include_tasks:
-    file: pod_loop.yml
-
-- name: Include Ingress loop
-  loop: "{{ triere_pods | selectattr('ingress', 'defined') | list }}"
-  loop_control:
-    loop_var: _triere_pod
-    label: "{{ _triere_pod.ingress }}"
-  include_tasks:
-    file: ingress_loop.yml
+    file: loop.yml
 ...

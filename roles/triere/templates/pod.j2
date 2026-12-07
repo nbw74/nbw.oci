@@ -13,12 +13,7 @@ After={{ _img_name }}.image
 {% endif %}
 
 [Pod]
-{% if _triere_pod_is_ingress %}
-PodName=systemd-ingress-{{ _tpm.metadata.name }}
-ServiceName=pod-ingress-{{ _tpm.metadata.name }}
-{% else %}
 ServiceName=pod-{{ _tpm.metadata.name }}
-{% endif %}
 {% if  _tpm.spec.network is defined %}
 Network={{ _tpm.spec.network }}.network
 {% elif _triere_pod_user == 'root' %}

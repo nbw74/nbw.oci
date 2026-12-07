@@ -24,6 +24,24 @@ argument_specs:
             default: false
             description: |
               Do not modify existing pods, networks and containers
+          ingress_servers:
+            type: list
+            elements: dict
+            options:
+              conf:
+                type: str
+                required: true
+                description: |
+                  Destination filename in /etc/(angie|nginx)/conf.d;
+                  may be with or without ".conf" extension (both variants are supported)
+              template:
+                type: str
+                description: |
+                  Source Jinja2 template from inventory_dir/triere/ingress/ dir
+                  may be with or without ".j2" extension (both variants are supported)
+              vars:
+                type: dict
+                description: These variables will be available in templates in the _triere_vars dict
           state:
             type: bool
             default: true

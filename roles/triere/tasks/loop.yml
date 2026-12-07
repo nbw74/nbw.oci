@@ -44,5 +44,5 @@
   vars:
     _triere_pod_name: "{{ _triere_pod.pod }}"
     _triere_pod_user: "{{ _triere_pod.user }}"
-    _triere_pod_is_ingress: false
+    _triere_pod_is_ingress: "{{ _triere_pod.pod is match('ingress-') }}"
 ...
