@@ -20,7 +20,7 @@ Environment="{{ key }}={{ value | replace('"', '\\"') | replace('\n', '\\n\\\n')
 EnvironmentFile={{ _triere_pod_cfg_dir }}/{{ _tcm.name }}-{{ _tcme | basename | splitext | first }}.env
 {% endfor %}
 {% for key, value in _tcm | dictsort %}
-{%  if key not in [ 'description', 'env', 'envFile', 'name', 'serviceOptions', 'unitOptions', 'volumes' ] %}
+{%  if key not in [ 'description', 'env', 'envFile', 'includes', 'name', 'serviceOptions', 'unitOptions', 'volumes' ] %}
 {%    include 'includes/los_condition.j2' %}
 {%  endif %}
 {% endfor %}

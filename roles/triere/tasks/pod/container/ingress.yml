@@ -1,23 +1,23 @@
 ---
 - name: "Template defined ingress conf.d files | {{ _triere_pod.pod ~ ':' ~ _tcm.name }}"
   register: __tcmi_template_explicit
-  loop: "{{ _triere_pod.ingress_servers | d([]) }}"
+  loop: "{{ _tcm.includes | d([]) | subelements('configs') }}"
   loop_control:
     loop_var: _tcmi
-    label: "{{ _tcmi.conf | d(None) }}"
+    label: "{{ _tcmi.0.template | d(None) }} -> {{ _tcmi.1.name | d(None) }}"
   template:
     src: "{{ lookup('first_found', _tcmi_findme) }}"
-    dest: "{{ _triere_pod_cfg_dir }}/{{ _tcmi.conf if _tcmi.conf.endswith('.conf') else _tcmi.conf ~ '.conf' }}"
+    dest: "{{ _triere_pod_cfg_dir }}/{{ _tcmi.1.name if _tcmi.1.name.endswith('.conf') else _tcmi.1.name ~ '.conf' }}"
     owner: "{{ _triere_pod.user }}"
     group: "{{ _triere_pod.user }}"
     mode: "0644"
   vars:
     _tcmi_findme:
-      - "{{ inventory_dir }}/triere/ingress/{{ _tcmi.template | d(_tcmi.conf) }}.j2"
-      - "{{ inventory_dir }}/triere/ingress/{{ _tcmi.template | d(_tcmi.conf) }}"
-      - "{{ inventory_dir }}/triere/{{ _triere_pod.pod }}/{{ _tcmi.template | d(_tcmi.conf) }}.j2"
-      - "{{ inventory_dir }}/triere/{{ _triere_pod.pod }}/{{ _tcmi.template | d(_tcmi.conf) }}"
-    _triere_vars: "{{ _tcmi.vars }}"
+      - "{{ inventory_dir }}/triere/ingress/{{ _tcmi.0.template }}.j2"
+      - "{{ inventory_dir }}/triere/ingress/{{ _tcmi.0.template }}"
+      - "{{ inventory_dir }}/triere/{{ _triere_pod.pod }}/{{ _tcmi.0.template }}.j2"
+      - "{{ inventory_dir }}/triere/{{ _triere_pod.pod }}/{{ _tcmi.0.template }}"
+    _triere_vars: "{{ _tcmi.1.vars }}"
 
 - name: "Find .conf and .inc files in inventory dir | {{ _triere_pod.pod ~ ':' ~ _tcm.name }}"
   register: __tcmi_find
