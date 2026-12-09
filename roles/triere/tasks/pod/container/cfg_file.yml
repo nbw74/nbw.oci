@@ -16,6 +16,7 @@
     owner: "{{ __tcmc.stat.exists | ternary(omit,  _triere_pod.user) }}"
     group: "{{ __tcmc.stat.exists | ternary(omit,  _triere_pod.user) }}"
     mode: "{{ __tcmc.stat.mode | d('0644') }}"
+    unsafe_writes: true
   vars:
     _tcmc_findme:
       - "{{ inventory_dir }}/triere/cfg/{{ _tcm_cfg.src }}.j2"

@@ -11,6 +11,7 @@
     owner: "{{ _triere_pod.user }}"
     group: "{{ _triere_pod.user }}"
     mode: "0644"
+    unsafe_writes: true
   vars:
     _tcmi_findme:
       - "{{ inventory_dir }}/triere/ingress/{{ _tcmi.0.template }}.j2"
@@ -43,10 +44,12 @@
     owner: "{{ _triere_pod.user }}"
     group: "{{ _triere_pod.user }}"
     mode: "0644"
+    unsafe_writes: true
 
 - name: "Get ingress pod service is-enabled status | {{ _triere_pod.pod ~ ':' ~ _tcm.name }}"
   failed_when: __tcmi_svc_enabled.rc not in [ 0, 4 ]
   register: __tcmi_svc_enabled
+  changed_when: false
   command:
     argv:
       - systemctl
@@ -56,9 +59,10 @@
       - "container-{{ _tpm.metadata.name }}-{{ _tcm.name }}.service"
 
 - name: "Get ingress pod service is-active status | {{ _triere_pod.pod ~ ':' ~ _tcm.name }}"
-  failed_when: __tcmi_svc_active.rc not in [ 0, 4 ]
+  failed_when: __tcmi_svc_active.rc not in [ 0, 3, 4 ]
   when: __tcmi_svc_enabled.stdout | d(None) == 'generated'
   register: __tcmi_svc_active
+  changed_when: false
   command:
     argv:
       - systemctl
