@@ -44,24 +44,46 @@
     group: "{{ _triere_pod.user }}"
     mode: "0644"
 
-- name: "Check systemd unit presence | {{ _triere_pod.pod ~ ':' ~ _tcm.name }}"
-  register: __tcmi_svc_check
-  failed_when: false
-  community.general.systemd_info:
-    unitname:
+- name: "Get ingress pod service is-enabled status | {{ _triere_pod.pod ~ ':' ~ _tcm.name }}"
+  failed_when: __tcmi_svc_enabled.rc not in [ 0, 4 ]
+  register: __tcmi_svc_enabled
+  command:
+    argv:
+      - systemctl
+      - --machine={{ _triere_pod.user }}@.host
+      - --user
+      - is-enabled
       - "container-{{ _tpm.metadata.name }}-{{ _tcm.name }}.service"
 
-- name: "Reload ingress container systemd-service | {{ _triere_pod.pod ~ ':' ~ _tcm.name }}"
-  when:
-    - __tcmi_template_explicit is changed or __tcmi_template_implicit is changed
-    - __tcmi_svc_check['units']['container-' ~ _tpm.metadata.name ~ '-' ~ _tcm.name ~ '.service']['substate'] | d(None) == 'running'
-  systemd_service:
-    name: "container-{{ _tpm.metadata.name }}-{{ _tcm.name }}.service"
-    state: reloaded
+- name: "Get ingress pod service is-active status | {{ _triere_pod.pod ~ ':' ~ _tcm.name }}"
+  failed_when: __tcmi_svc_active.rc not in [ 0, 4 ]
+  when: __tcmi_svc_enabled.stdout | d(None) == 'generated'
+  register: __tcmi_svc_active
+  command:
+    argv:
+      - systemctl
+      - --machine={{ _triere_pod.user }}@.host
+      - --user
+      - is-active
+      - "container-{{ _tpm.metadata.name }}-{{ _tcm.name }}.service"
 
-- name: "Ensure trat ingress container systemd-service is started | {{ _triere_pod.pod ~ ':' ~ _tcm.name }}"
-  when: __tcmi_svc_check.msg | d(None) is not match('No units match')
-  systemd_service:
-    name: "container-{{ _tpm.metadata.name }}-{{ _tcm.name }}.service"
-    state: started
+- name: Become section
+  when: __tcmi_svc_enabled.stdout == 'generated'
+  become_user: "{{ _triere_pod.user }}"
+  become: true
+  module_defaults:
+    systemd_service:
+      name: "container-{{ _tpm.metadata.name }}-{{ _tcm.name }}.service"
+      scope: "{{ (_triere_pod.user == 'root') | ternary('system', 'user') }}"
+  block:
+    - name: "Reload ingress container systemd-service | {{ _triere_pod.pod ~ ':' ~ _tcm.name }}"
+      when:
+        - __tcmi_template_explicit is changed or __tcmi_template_implicit is changed
+        - __tcmi_svc_active.stdout | d(None) == 'active'
+      systemd_service:
+        state: reloaded
+
+    - name: "Ensure that ingress container systemd-service is started | {{ _triere_pod.pod ~ ':' ~ _tcm.name }}"
+      systemd_service:
+        state: started
 ...
