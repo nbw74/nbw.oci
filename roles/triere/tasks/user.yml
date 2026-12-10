@@ -25,6 +25,7 @@
             update_password: always
 
         - name: "Create or update pod user with no password {{ _triere_pod_user.user }}"
+          register: __triere_user_no_password
           when:
             - _triere_pod_user.password is not defined
             - _triere_pod_user.password_hash is not defined

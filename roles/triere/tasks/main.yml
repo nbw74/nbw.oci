@@ -44,16 +44,25 @@
     group: root
     mode: "0755"
 
-- name: Set intermediate variables I
+- name: Set intermediate variables Ia
+  when: triere_this_pods_only | length is falsy
   set_fact:
     _triere_simple_users: "{{ triere_pods | map(attribute='user') | list | unique }}"
+
+- name: Set intermediate variables Ib
+  when: triere_this_pods_only | length is truthy
+  set_fact:
+    _triere_simple_users: "{{ triere_pods | selectattr('pod', 'in', triere_this_pods_only) | map(attribute='user') | list | unique }}"
+
+- name: Set intermediate variables II
+  set_fact:
     _triere_users_custom_settings: "{{ triere_users_custom_settings | map(attribute='user') | list }}"
 
-- name: Set intermediate variable II
+- name: Set intermediate variable III
   set_fact:
     _triere_simple_users_trimmed: "{{ _triere_simple_users | difference(_triere_users_custom_settings) }}"
 
-- name: Set intermediate variable III
+- name: Set intermediate variable IV
   set_fact:
     _triere_simple_users_kv: "{{ _triere_simple_users_trimmed | map('community.general.dict_kv', 'user') | list }}"
 
@@ -65,8 +74,18 @@
   include_tasks:
     file: user.yml
 
-- name: Include Pod loop
+- name: Include Pod loop (full)
+  when: triere_this_pods_only | length is falsy
   loop: "{{ triere_pods }}"
+  loop_control:
+    loop_var: _triere_pod
+    label: "{{ _triere_pod.pod }}@{{ _triere_pod.user }}"
+  include_tasks:
+    file: loop.yml
+
+- name: Include Pod loop (limited)
+  when: triere_this_pods_only | length is truthy
+  loop: "{{ triere_pods | selectattr('pod', 'in', triere_this_pods_only) | list }}"
   loop_control:
     loop_var: _triere_pod
     label: "{{ _triere_pod.pod }}@{{ _triere_pod.user }}"

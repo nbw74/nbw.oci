@@ -72,4 +72,9 @@ argument_specs:
       triere_reduce_unprivileged_port_start:
         type: bool
         default: false
+
+      triere_this_pods_only:
+        type: list
+        elements: str
+        default: []
 ...
