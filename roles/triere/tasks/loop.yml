@@ -26,17 +26,23 @@
         - "{{ _triere_pod.pod }}.yml"
         - "{{ _triere_pod.pod }}.yaml"
 
+- name: "Print pod manifest | {{ _triere_pod.pod }}"
+  changed_when: true
+  debug:
+    verbosity: 1
+    var: _tpm
+
 - name: "Assert that pod has known yaml format | {{ _triere_pod.pod }}"
   assert:
+    fail_msg: "Pod manifest has unknown API version ({{ _tpm.apiVersion | d(0) }}), only apiVersion=1 is supported"
     that:
       - "_tpm.apiVersion | d(None)  == 'nbw.oci.triere/v1'"
-    fail_msg: "Pod manifest has unknown API version ({{ _tpm.apiVersion | d(0) }}), only apiVersion=1 is supported"
 
 - name: "Assert that pod name is consistent between filename and metadata | {{ _triere_pod.pod }}"
   assert:
+    fail_msg: "Pod name mismatch: filename='{{ _triere_pod.pod }}' metadata='{{ _tpm.metadata.name }}'"
     that:
       - "_triere_pod.pod == _tpm.metadata.name"
-    fail_msg: "Pod name mismatch: filename='{{ _triere_pod.pod }}' metadata='{{ _tpm.metadata.name }}'"
 
 - name: "Include present/absent tasks | {{ _triere_pod.pod }}"
   include_tasks:
