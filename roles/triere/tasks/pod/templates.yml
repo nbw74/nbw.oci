@@ -12,7 +12,7 @@
         loop_var: _img
       template:
         src: image.j2
-        dest: "{{ _triere_pod_app_dir }}/{{ _tpm.metadata.name }}-{{ (_img | hash('sha1'))[:8] }}.image"
+        dest: "{{ _triere_pod_app_dir }}/{{ _triere_pod.pod }}-{{ (_img | hash('sha1'))[:8] }}.image"
 
     - name: "Template pod unit-file | {{ _triere_pod.pod }}"  # noqa risky-file-permissions
       template:

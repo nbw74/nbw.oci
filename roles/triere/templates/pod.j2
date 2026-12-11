@@ -2,7 +2,7 @@
 [Unit]
 Description={{ _tpm.metadata.description }}
 {% for _img in _tpm.spec.containers | map(attribute='image') | list | unique %}
-{% set _img_name =  _tpm.metadata.name ~ '-' ~ (_img | hash('sha1'))[:8] %}
+{% set _img_name =  _triere_pod.pod ~ '-' ~ (_img | hash('sha1'))[:8] %}
 Wants={{ _img_name }}.image
 After={{ _img_name }}.image
 {% endfor %}
@@ -13,7 +13,7 @@ After={{ _img_name }}.image
 {% endif %}
 
 [Pod]
-ServiceName=pod-{{ _tpm.metadata.name }}
+ServiceName=pod-{{ _triere_pod.pod }}
 {% if  _tpm.spec.network is defined %}
 Network={{ _tpm.spec.network }}.network
 {% elif _triere_pod.user == 'root' %}

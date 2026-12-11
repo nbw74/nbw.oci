@@ -6,7 +6,7 @@ Description=Pull image {{ _img }}
 Image={{ _img }}
 {% set _img_policy = _tpm.spec.containers | selectattr('image', 'equalto', _img) | selectattr('autoUpdate', 'defined') | selectattr('autoUpdate', 'equalto', 'registry') | length is truthy %}
 Policy={{ _img_policy | ternary('newer', 'missing') }}
-ServiceName=image-{{ _tpm.metadata.name }}-{{ (_img | hash('sha1'))[:8] }}
+ServiceName=image-{{ _triere_pod.pod }}-{{ (_img | hash('sha1'))[:8] }}
 
 [Install]
 WantedBy=default.target

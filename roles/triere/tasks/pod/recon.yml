@@ -1,7 +1,7 @@
 ---
 - name: "Define list of all quadlet files | {{ _triere_pod.pod }}"
   set_fact:
-    _triere_quadlet_files: [ "{{ _tpm.metadata.name }}.pod" ]
+    _triere_quadlet_files: [ "{{ _triere_pod.pod }}.pod" ]
 
 - name: "Add .network file in the list | {{ _triere_pod.pod }}"
   when: _tpm.spec.network is defined
@@ -14,14 +14,14 @@
     loop_var: _tcm
     label: "{{ _tcm.name }}"
   set_fact:
-    _triere_quadlet_files: "{{ _triere_quadlet_files + [ _tpm.metadata.name ~ '-' ~ _tcm.name ~ '.container' ] }}"
+    _triere_quadlet_files: "{{ _triere_quadlet_files + [ _triere_pod.pod ~ '-' ~ _tcm.name ~ '.container' ] }}"
 
 - name: "Add .image files list | {{ _triere_pod.pod }}"
   loop: "{{ _tpm.spec.containers | map(attribute='image') | list | unique }}"
   loop_control:
     loop_var: _img
   set_fact:
-    _triere_quadlet_files: "{{ _triere_quadlet_files + [ _tpm.metadata.name ~ '-' ~ (_img | hash('sha1'))[:8] ~ '.image' ] }}"
+    _triere_quadlet_files: "{{ _triere_quadlet_files + [ _triere_pod.pod ~ '-' ~ (_img | hash('sha1'))[:8] ~ '.image' ] }}"
 
 - name: "Find existing quadlet files | {{ _triere_pod.pod }}"
   register: __triere_find_app

@@ -33,7 +33,7 @@
 - name: "Template container unit-file | {{ _triere_pod.pod ~ ':' ~ _tcm.name }}"
   template:
     src: container.j2
-    dest: "{{ _triere_pod_app_dir }}/{{ _tpm.metadata.name }}-{{ _tcm.name }}.container"
+    dest: "{{ _triere_pod_app_dir }}/{{ _triere_pod.pod }}-{{ _tcm.name }}.container"
     force: "{{ _triere_pod.immutable | d(false) | ternary(false, true) }}"
     owner: "{{ _triere_pod.user }}"
     group: "{{ _triere_pod.user }}"

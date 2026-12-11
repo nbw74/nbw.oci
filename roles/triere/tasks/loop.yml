@@ -9,6 +9,7 @@
 - name: "Get sudo privileges for pod user | {{ _triere_pod.pod }}"
   register: __triere_sudo_list
   changed_when: false
+  check_mode: false
   environment:
     LANG: C
     LC_ALL: C
