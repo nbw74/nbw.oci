@@ -14,6 +14,8 @@ argument_specs:
           pod:
             type: str
             required: true
+          src:
+            type: src
           user:
             type: str
             required: true

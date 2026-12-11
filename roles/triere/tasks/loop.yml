@@ -8,6 +8,7 @@
 
 - name: "Get sudo privileges for pod user | {{ _triere_pod.pod }}"
   register: __triere_sudo_list
+  changed_when: false
   environment:
     LANG: C
     LC_ALL: C
@@ -18,9 +19,11 @@
       - "{{ _triere_pod.user }}"
 
 - name: "Fail when pod user has sudo privileges | {{ _triere_pod.pod }}"
-  when: __triere_sudo_list.stdout is not search('is not allowed to run sudo')
+  when:
+    - _triere_pod.user != 'root'
+    - __triere_sudo_list.stdout is not search('is not allowed to run sudo')
   fail:
-    msg: "User {{ _triere_pod.user }} has sudo privileges, cannot continue"
+    msg: "Pod user {{ _triere_pod.user }} has sudo privileges, cannot continue due to security concerns"
 
 # These file paths may seem suboptimal -- but trust me, it's necessary
 - name: "Set path and trigger facts | {{ _triere_pod.pod }}"
@@ -39,8 +42,8 @@
         - "{{ inventory_dir }}/triere/pods"
         - "{{ inventory_dir }}/triere/pod"
       files:
-        - "{{ _triere_pod.pod }}.yml"
-        - "{{ _triere_pod.pod }}.yaml"
+        - "{{ _triere_pod.src | d(_triere_pod.pod) }}.yml"
+        - "{{ _triere_pod.src | d(_triere_pod.pod) }}.yaml"
 
 - name: "Print pod manifest | {{ _triere_pod.pod }}"
   changed_when: true
@@ -54,11 +57,11 @@
     that:
       - "_tpm.apiVersion | d(None)  == 'nbw.oci.triere/v1'"
 
-- name: "Assert that pod name is consistent between filename and metadata | {{ _triere_pod.pod }}"
+- name: "Assert that pod name is consistent between filename (src) and metadata | {{ _triere_pod.pod }}"
   assert:
-    fail_msg: "Pod name mismatch: filename='{{ _triere_pod.pod }}' metadata='{{ _tpm.metadata.name }}'"
+    fail_msg: "Pod name mismatch: filename='{{ _triere_pod.src | d(_triere_pod.pod) }}' metadata='{{ _tpm.metadata.name }}'"
     that:
-      - "_triere_pod.pod == _tpm.metadata.name"
+      - "_triere_pod.src | d(_triere_pod.pod) == _tpm.metadata.name"
 
 - name: "Include present/absent tasks | {{ _triere_pod.pod }}"
   include_tasks:

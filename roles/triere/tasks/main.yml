@@ -1,7 +1,7 @@
 ---
 - name: Podman installed
   package:
-    name: [ 'podman', 'jq', 'busybox' ]
+    name: [ 'podman', 'jq' ]
 
 - name: Podman plugins installed
   when: ansible_distribution_major_version|int <= 9
