@@ -15,7 +15,8 @@ argument_specs:
             type: str
             required: true
           src:
-            type: src
+            type: str
+            description: If not defined, 'pod' is used
           user:
             type: str
             required: true
