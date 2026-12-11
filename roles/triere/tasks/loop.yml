@@ -1,10 +1,26 @@
 ---
 - name: "Check user validity | {{ _triere_pod.pod }}"
   when:
-    - _triere_pod.user == 'root'
+    - _triere_pod.user in [ 'root', 'charon' ]
     - triere_no_root is defined
   fail:
-    msg: You cannot deploy system (root) pod
+    msg: "You cannot deploy pod as {{ _triere_pod.user }} user"
+
+- name: "Get sudo privileges for pod user | {{ _triere_pod.pod }}"
+  register: __triere_sudo_list
+  environment:
+    LANG: C
+    LC_ALL: C
+  command:
+    argv:
+      - sudo
+      - -lU
+      - "{{ _triere_pod.user }}"
+
+- name: "Fail when pod user has sudo privileges | {{ _triere_pod.pod }}"
+  when: __triere_sudo_list.stdout is not search('is not allowed to run sudo')
+  fail:
+    msg: "User {{ _triere_pod.user }} has sudo privileges, cannot continue"
 
 # These file paths may seem suboptimal -- but trust me, it's necessary
 - name: "Set path and trigger facts | {{ _triere_pod.pod }}"
@@ -34,7 +50,7 @@
 
 - name: "Assert that pod has known yaml format | {{ _triere_pod.pod }}"
   assert:
-    fail_msg: "Pod manifest has unknown API version ({{ _tpm.apiVersion | d(0) }}), only apiVersion=1 is supported"
+    fail_msg: "Pod manifest has unknown API version ({{ _tpm.apiVersion | d('unknown') }}), only nbw.oci.triere/v1 is supported"
     that:
       - "_tpm.apiVersion | d(None)  == 'nbw.oci.triere/v1'"
 
