@@ -1,7 +1,8 @@
 ---
 triere_no_log_override: "{{ lookup('env', 'ANSIBLE_NO_LOG_OVERRIDE')|d(false, true)|bool }}"
 triere_homes_basedir: /var/lib/triere
+triere_host_ip: 169.254.1.2
 triere_users_custom_settings: []
 triere_reduce_unprivileged_port_start: false
-triere_this_pods_only: "{{ lookup('env', 'POD_LIMIT') | split(',') | select | d([], true) }}"
+triere_this_pods_only: "{{ lookup('env', 'PODS_LIMIT') | split(',') | select | d([], true) }}"
 ...
