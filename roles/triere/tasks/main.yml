@@ -82,6 +82,8 @@
     label: "{{ _triere_pod.pod }}@{{ _triere_pod.user }}"
   include_tasks:
     file: loop.yml
+  vars:
+    _triere_vars: "{{ _triere_pod.vars }}"
 
 - name: Include Pod loop (limited)
   when: triere_this_pods_only | length is truthy
@@ -91,4 +93,6 @@
     label: "{{ _triere_pod.pod }}@{{ _triere_pod.user }}"
   include_tasks:
     file: loop.yml
+  vars:
+    _triere_vars: "{{ _triere_pod.vars }}"
 ...
