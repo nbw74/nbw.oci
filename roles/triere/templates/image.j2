@@ -4,6 +4,10 @@ Description=Pull image {{ _img }}
 
 [Image]
 Image={{ _img }}
+{% set _img_creds = _tpm.spec.containers | selectattr('image', 'equalto', _img) | selectattr('creds', 'defined') | map(attribute='creds' ) | first | d(None) %}
+{% if _img_creds is truthy %}
+Creds={{ _img_creds }}
+{% endif %}
 {% set _img_policy = _tpm.spec.containers | selectattr('image', 'equalto', _img) | selectattr('autoUpdate', 'defined') | selectattr('autoUpdate', 'equalto', 'registry') | length is truthy %}
 Policy={{ _img_policy | ternary('newer', 'missing') }}
 ServiceName=image-{{ _triere_pod.pod }}-{{ (_img | hash('sha1'))[:8] }}
