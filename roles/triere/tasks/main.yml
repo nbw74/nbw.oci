@@ -83,7 +83,7 @@
   include_tasks:
     file: loop.yml
   vars:
-    _triere_vars: "{{ _triere_pod.vars }}"
+    _triere_vars: "{{ _triere_pod.vars | d({}) }}"
 
 - name: Include Pod loop (limited)
   when: triere_this_pods_only | length is truthy
@@ -94,5 +94,5 @@
   include_tasks:
     file: loop.yml
   vars:
-    _triere_vars: "{{ _triere_pod.vars }}"
+    _triere_vars: "{{ _triere_pod.vars | d({}) }}"
 ...
