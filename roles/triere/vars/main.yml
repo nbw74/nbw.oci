@@ -1,3 +1,10 @@
 ---
 triere__cn: "{{ ansible_role_name|replace('.', '-') }}"
+
+triere__default_container_unit_options:
+  startLimitIntervalSec: "0"
+
+triere__default_container_service_options:
+  restart: always
+  restartSec: 12
 ...

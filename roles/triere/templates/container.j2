@@ -1,11 +1,9 @@
 # THIS FILE MANAGED BY ANSIBLE
 [Unit]
 Description={{ _tcm.description | d(_tpm.metadata.description) }}
-{% if  _tcm.unitOptions is defined %}
-{%  with _i =  _tcm.unitOptions %}
-{%    include 'includes/los_loop.j2' %}
-{%  endwith %}
-{% endif %}
+{% with _i = triere__default_container_unit_options | combine(_tcm.unitOptions | d({})) %}
+{%  include 'includes/los_loop.j2' %}
+{% endwith %}
 
 [Container]
 Pod={{ _triere_pod.pod }}.pod
@@ -38,13 +36,11 @@ Volume={{ _vol.name }}:{{ _vol.mountPath }}{{ (_vol.options is defined) | ternar
 {% for _tcmi in __tcmi_template_explicit.results | d([]) | union(__tcmi_template_implicit.results | d([])) %}
 Volume={{ _tcmi.invocation.module_args.dest }}:/etc/{{ _tcm.image | regex_search('angie|nginx') }}/conf.d/{{ _tcmi.invocation.module_args.dest | basename }}:ro
 {% endfor %}
-{% if  _tcm.serviceOptions is defined %}
 
 [Service]
-{%  with _i =  _tcm.serviceOptions %}
-{%    include 'includes/los_loop.j2' %}
-{%  endwith %}
-{% endif %}
+{% with _i = triere__default_container_service_options | combine(_tcm.serviceOptions | d({})) %}
+{%  include 'includes/los_loop.j2' %}
+{% endwith %}
 
 [Install]
 WantedBy=default.target
