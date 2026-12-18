@@ -52,11 +52,22 @@
     verbosity: 1
     var: _tpm
 
-- name: "Assert that pod has known yaml format | {{ _triere_pod.pod }}"
-  assert:
-    fail_msg: "Pod manifest has unknown API version ({{ _tpm.apiVersion | d('unknown') }}), only nbw.oci.triere/v1 is supported"
-    that:
-      - "_tpm.apiVersion | d(None)  == 'nbw.oci.triere/v1'"
+- name: Debug block
+  block:
+    - name: "Assert that pod has known yaml format | {{ _triere_pod.pod }}"
+      assert:
+        fail_msg: "Pod manifest has unknown API version ({{ _tpm.apiVersion | d('unknown') }}), only nbw.oci.triere/v1 is supported"
+        that:
+          - "_tpm.apiVersion | d(None)  == 'nbw.oci.triere/v1'"
+  rescue:
+    - name: Print pod manifest
+      changed_when: true
+      debug:
+        var: _tpm
+
+    - name: Fail
+      fail:
+        msg: Cannot continue
 
 - name: "Assert that pod name is consistent between filename (src) and metadata | {{ _triere_pod.pod }}"
   assert:
