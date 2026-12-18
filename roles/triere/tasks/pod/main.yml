@@ -35,6 +35,7 @@
     _triere_env_changed: false
 
 - name: "Read pod manifest | {{ _triere_pod.pod }}"
+  register: __triere_read_pod
   include_vars:
     file: "{{ item }}"
     name: _tpm
@@ -46,12 +47,6 @@
         - "{{ _triere_pod.src | d(_triere_pod.pod) }}.yml"
         - "{{ _triere_pod.src | d(_triere_pod.pod) }}.yaml"
 
-- name: "Print pod manifest | {{ _triere_pod.pod }}"
-  changed_when: true
-  debug:
-    verbosity: 1
-    var: _tpm
-
 - name: Debug block
   block:
     - name: "Assert that pod has known yaml format | {{ _triere_pod.pod }}"
@@ -60,6 +55,11 @@
         that:
           - "_tpm.apiVersion | d(None)  == 'nbw.oci.triere/v1'"
   rescue:
+    - name: Print pod register
+      changed_when: true
+      debug:
+        var: __triere_read_pod
+
     - name: Print pod manifest
       changed_when: true
       debug:
