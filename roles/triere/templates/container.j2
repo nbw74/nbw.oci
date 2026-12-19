@@ -4,6 +4,7 @@ Description={{ _tcm.description | d(_tpm.metadata.description) }}
 {% with _i = triere__default_container_unit_options | combine(_tcm.unitOptions | d({})) %}
 {%  include 'includes/los_loop.j2' %}
 {% endwith %}
+UpheldBy=pod-{{ _triere_pod.pod }}.service
 
 [Container]
 Pod={{ _triere_pod.pod }}.pod
