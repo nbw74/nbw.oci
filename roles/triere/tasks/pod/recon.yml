@@ -16,13 +16,6 @@
   set_fact:
     _triere_quadlet_files: "{{ _triere_quadlet_files + [ _triere_pod.pod ~ '-' ~ _tcm.name ~ '.container' ] }}"
 
-- name: "Add .image files list | {{ _triere_pod.pod }}"
-  loop: "{{ _tpm.spec.containers | map(attribute='image') | list | unique }}"
-  loop_control:
-    loop_var: _img
-  set_fact:
-    _triere_quadlet_files: "{{ _triere_quadlet_files + [ _triere_pod.pod ~ '-' ~ (_img | hash('sha1'))[:8] ~ '.image' ] }}"
-
 - name: "Find existing quadlet files | {{ _triere_pod.pod }}"
   register: __triere_find_app
   find:

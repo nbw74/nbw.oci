@@ -1,0 +1,43 @@
+---
+- name: "Define list of all images quadlet files | {{ _triere_pod.pod }}"
+  set_fact:
+    _triere_iquadlet_files: [ "{{ _triere_pod.pod }}-images.pod" ]
+
+- name: "Add .image files list | {{ _triere_pod.pod }}"
+  loop: "{{ _tpm.spec.containers | map(attribute='image') | list | unique }}"
+  loop_control:
+    loop_var: _img
+  set_fact:
+    _triere_iquadlet_files: "{{ _triere_iquadlet_files + [ _triere_pod.pod ~ '-' ~ (_img | hash('sha1'))[:6] ~ '.image' ] }}"
+
+- name: "Find existing images quadlet files | {{ _triere_pod.pod }}"
+  register: __triere_find_iapp
+  find:
+    paths: "{{ _triere_pod_images_dir }}"
+    file_type: file
+    recurse: false
+
+- name: "Add path prefix to list items | {{ _triere_pod.pod }}"
+  set_fact:
+    _triere_iquadlet_files_full_paths: "{{ [ _triere_pod_images_dir ~ '/' ] | product(_triere_iquadlet_files) | map('join') | list }}"
+
+- name: "Print found files | {{ _triere_pod.pod }}"
+  changed_when: true
+  debug:
+    verbosity: 1
+    var: __triere_find_iapp.files | map(attribute='path') | list
+
+- name: "Print images quadlet .app files list | {{ _triere_pod.pod }}"
+  changed_when: true
+  debug:
+    verbosity: 1
+    var: _triere_iquadlet_files_full_paths
+
+- name: "Remove extra (unmanaged) files in the images quadlet .app directory | {{ _triere_pod.pod }}"
+  loop: "{{ __triere_find_iapp.files|map(attribute='path') | difference(_triere_iquadlet_files_full_paths) }}"
+  loop_control:
+    loop_var: _triere_iextra
+  file:
+    path: "{{ _triere_iextra }}"
+    state: absent
+...

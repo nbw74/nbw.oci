@@ -8,6 +8,7 @@
     owner: "{{  _triere_pod.user }}"
     group: "{{  _triere_pod.user }}"
     mode: "0640"
+    unsafe_writes: true
   vars:
     _tcme_findme:
       - "{{ inventory_dir }}/triere/env/{{ _tcm_env }}.j2"

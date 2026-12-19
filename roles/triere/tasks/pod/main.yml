@@ -31,6 +31,7 @@
   set_fact:
     _triere_pod_cfg_dir: "{{ triere_homes_basedir }}/{{ _triere_pod.user }}/.local/lib/triere/cfg/{{ _triere_pod.pod }}"
     _triere_pod_app_dir: "{{ triere_homes_basedir }}/{{ _triere_pod.user }}/.local/lib/triere/apps/{{ _triere_pod.pod }}"
+    _triere_pod_images_dir: "{{ triere_homes_basedir }}/{{ _triere_pod.user }}/.local/lib/triere/apps/images-{{ _triere_pod.pod }}"
     _triere_cfg_changed: false
     _triere_env_changed: false
 
@@ -55,17 +56,17 @@
         that:
           - "_tpm.apiVersion | d(None)  == 'nbw.oci.triere/v1'"
   rescue:
-    - name: Print pod register
+    - name: "Print pod register | {{ _triere_pod.pod }}"
       changed_when: true
       debug:
         var: __triere_read_pod
 
-    - name: Print pod manifest
+    - name: "Print pod manifest | {{ _triere_pod.pod }}"
       changed_when: true
       debug:
         var: _tpm
 
-    - name: Fail
+    - name: "Fail | {{ _triere_pod.pod }}"
       fail:
         msg: Cannot continue
 

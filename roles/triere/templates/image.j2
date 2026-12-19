@@ -10,7 +10,7 @@ Creds={{ _img_creds }}
 {% endif %}
 {% set _img_policy = _tpm.spec.containers | selectattr('image', 'equalto', _img) | selectattr('autoUpdate', 'defined') | selectattr('autoUpdate', 'equalto', 'registry') | length is truthy %}
 Policy={{ _img_policy | ternary('newer', 'missing') }}
-ServiceName=image-{{ _triere_pod.pod }}-{{ (_img | hash('sha1'))[:8] }}
+ServiceName=image-{{ _triere_pod.pod }}-{{ (_img | hash('sha1'))[:6] }}
 
 [Install]
 WantedBy=default.target
