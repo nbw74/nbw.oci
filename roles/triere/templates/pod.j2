@@ -2,9 +2,12 @@
 [Unit]
 Description={{ _tpm.metadata.description }}
 {% for _img in _tpm.spec.containers | map(attribute='image') | list | unique %}
-{% set _img_name =  _triere_pod.pod ~ '-' ~ (_img | hash('sha1'))[:8] %}
+{%  set _img_name =  _triere_pod.pod ~ '-' ~ (_img | hash('sha1'))[:8] %}
 Wants={{ _img_name }}.image
 After={{ _img_name }}.image
+{% endfor %}
+{% for _ct in _tpm.spec.containers %}
+Upholds=container-{{ _triere_pod.pod }}-{{ _ct.name }}.service
 {% endfor %}
 {% if  _tpm.spec.unitOptions is defined %}
 {%  with _i =  _tpm.spec.unitOptions %}
