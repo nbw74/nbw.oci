@@ -10,6 +10,7 @@
   register: __triere_sudo_list
   changed_when: false
   check_mode: false
+  connection: paramiko
   environment:
     LANG: C
     LC_ALL: C
