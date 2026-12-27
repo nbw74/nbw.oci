@@ -1,0 +1,17 @@
+---
+galaxy_info:
+  role_name: triere_host
+  description: Set up host for use with nbw.oci.triere role
+  company: NoCompany
+  author: Nikolay Mesropyan
+  min_ansible_version: "2.16"
+  license: BSD
+
+  platforms:
+    - name: EL
+      versions:
+        - "9"
+        - "10"
+
+dependencies: []
+...

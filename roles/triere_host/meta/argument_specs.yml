@@ -1,0 +1,13 @@
+---
+argument_specs:
+  main:
+    short_description: The main entry point for the triere_host role.
+    options:
+      triere_host_homes_basedir:
+        type: str
+        default: /var/lib/triere
+
+      trier_hoste_reduce_unprivileged_port_start:
+        type: bool
+        default: false
+...

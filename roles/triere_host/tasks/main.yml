@@ -1,0 +1,46 @@
+---
+- name: Podman installed
+  package:
+    name: [ 'podman', 'jq' ]
+
+- name: Podman plugins installed
+  when: ansible_distribution_major_version|int <= 9
+  package:
+    name: podman-plugins
+
+- name: Reduce ip_unprivileged_port_start if requested
+  when: triere_host_reduce_unprivileged_port_start
+  ansible.posix.sysctl:
+    name: net.ipv4.ip_unprivileged_port_start
+    sysctl_file: "/etc/sysctl.d/90-{{ triere_host__cn }}.conf"
+    value: '53'
+
+- name: OS-dependent tasks included
+  include_tasks:
+    file: "{{ item }}"
+  with_first_found:
+    - files:
+      - "{{ ansible_os_family|lower }}-{{ ansible_distribution_major_version }}.yml"
+      paths:
+      - "{{ role_path }}/tasks"
+      skip: true
+
+- name: Create required dirs
+  loop:
+    - /usr/local/libexec/triere
+    - "{{ triere_host_homes_basedir }}"
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Copy nftfix script
+  copy:
+    src: usr/local/libexec/triere/nftfix.sh
+    dest: /usr/local/libexec/triere/nftfix.sh
+    owner: root
+    group: root
+    mode: "0755"
+...
