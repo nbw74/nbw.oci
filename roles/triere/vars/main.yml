@@ -1,8 +1,9 @@
 ---
 triere__default_container_unit_options:
-  startLimitIntervalSec: "0"
+  startLimitIntervalSec: "12"
+  startLimitBurst: "1"
 
 triere__default_container_service_options:
-  restart: always
+  restart: on-failure
   restartSec: 12
 ...
