@@ -1,4 +1,3 @@
 ---
-triere_host_homes_basedir: /var/lib/triere
 triere_host_reduce_unprivileged_port_start: false
 ...

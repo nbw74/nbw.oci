@@ -1,4 +1,12 @@
 ---
+- name: Create required directory
+  file:
+    path: "{{ triere_homes_basedir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
 - name: Set intermediate variables Ia
   when: triere_this_pods_only | length is falsy
   set_fact:

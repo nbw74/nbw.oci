@@ -25,12 +25,9 @@
       - "{{ role_path }}/tasks"
       skip: true
 
-- name: Create required dirs
-  loop:
-    - /usr/local/libexec/triere
-    - "{{ triere_host_homes_basedir }}"
+- name: Create required directory
   file:
-    path: "{{ item }}"
+    path: /usr/local/libexec/triere
     state: directory
     owner: root
     group: root

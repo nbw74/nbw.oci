@@ -7,6 +7,10 @@ argument_specs:
         type: bool
         description: Reject deploy system (root) pods
 
+      triere_homes_basedir:
+        type: str
+        default: /var/lib/triere
+
       triere_pods:
         type: list
         elements: dict
