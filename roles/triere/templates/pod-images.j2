@@ -3,7 +3,7 @@
 Description=Pseudopod for image units starting
 {% for _img in _tpm.spec.containers | map(attribute='image') | list | unique %}
 {%  set _img_name =  _triere_pod.pod ~ '-' ~ (_img | hash('sha1'))[:6] %}
-Wants={{ _img_name }}.image
+Requires={{ _img_name }}.image
 After={{ _img_name }}.image
 {% endfor %}
 

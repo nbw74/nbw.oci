@@ -1,4 +1,6 @@
+# vim: set ft=yaml.ansible:
 ---
+apiVersion: nbw.oci.triere/v1
 kind: Pod
 metadata:
   name: open-webui
@@ -6,19 +8,18 @@ metadata:
 spec:
   publishPort:
     - 3000:8080
-  iniSections:
-    service:
-      restart: on-failure
-    unit:
-      after:
-        - network-online.target
+  stopTimeout: 130
   containers:
     - name: app
-      image: ghcr.io/open-webui/open-webui:0.9.6
+      image: ghcr.io/open-webui/open-webui:{{ _triere_pod.vars.image_tag }}
       env:
         CHAT_STREAM_RESPONSE_CHUNK_MAX_BUFFER_SIZE: "20971520"
+        CORS_ALLOW_ORIGIN: https://owui.example.com;http://localhost:8080
+      serviceOptions:
+        timeoutStartSec: 300
+        timeoutStopSec: 120
       volumes:
         podmanVolume:
           - name: open-webui
-            mount: /app/backend/data
+            mountPath: /app/backend/data
 ...

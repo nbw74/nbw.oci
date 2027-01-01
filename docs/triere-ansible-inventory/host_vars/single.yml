@@ -1,0 +1,14 @@
+---
+triere_pods:
+  # Simple app with env vars
+  - pod: open-webui
+    user: open-webui
+    vars:
+      image_tag: 0.14.3
+
+  # Simple app with env file; secret value secured with ansible-vault
+  - pod: n8n
+    user: n8n
+    vars:
+      image_tag: 1.123.113
+...

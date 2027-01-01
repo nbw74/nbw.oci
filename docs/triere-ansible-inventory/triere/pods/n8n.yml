@@ -1,0 +1,28 @@
+# vim: set ft=yaml.ansible:
+---
+apiVersion: nbw.oci.triere/v1
+kind: Pod
+metadata:
+  name: n8n
+  description: n8n Workflow Automation
+spec:
+  publishPort:
+    - 5678:5678
+  containers:
+    - name: node
+      image: docker.n8n.io/n8nio/n8n:{{ _triere_pod.vars.image_tag }}
+      envFile:
+        - n8n
+      env:
+        DB_POSTGRESDB_PASSWORD: !vault |
+                  $ANSIBLE_VAULT;1.1;AES256
+                  66373637646431393638393665623563393961383736643437336663366131353232326239623338
+                  3966323437623732373038343935383730336235393163380a333262646463653466346437363962
+                  64323066303230356132326334333039666564366164633135393133343333313237343666646534
+                  3339396538376665630a356437346261323662653235373561346534336565396233633932343138
+                  3965
+      volumes:
+        podmanVolume:
+          - name: n8n_data
+            mountPath: /home/node/.n8n
+...
