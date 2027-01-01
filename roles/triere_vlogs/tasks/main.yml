@@ -1,0 +1,75 @@
+---
+- name: Enrich inventory by the special files
+  delegate_to: localhost
+  become: false
+  block:
+    - name: Ensure that required directories exists in current inventory
+      loop: [ 'pods/vlogs', 'networks', 'cfg/vlogs' ]
+      file:
+        path: "{{ inventory_dir }}/triere/{{ item }}"
+        state: directory
+        mode: "0750"
+
+    - name: Copy pod manifests
+      loop: "{{ triere_vlogs__pods }}"
+      copy:
+        src: "inventory/pods/{{ item }}.yml"
+        dest: "{{ inventory_dir }}/triere/pods/vlogs/{{ item }}.yml"
+        mode: "0640"
+
+    - name: Copy networks manifest
+      copy:
+        src: "inventory/networks/victorialogs.yml"
+        dest: "{{ inventory_dir }}/triere/networks/victorialogs.yml"
+        mode: "0640"
+
+    - name: Copy configuration files
+      loop:
+        # grafana
+        - deployment/docker/provisioning/datasources/victoriametrics-logs-datasource/single.yml
+        - dashboards/victorialogs-internal.json
+        - dashboards/victorialogs.json
+        # vector
+        - deployment/docker/vector-vl-single.yml
+        # victoriametrics
+        - deployment/docker/prometheus-vl-single.yml
+        # vmauth
+        - deployment/docker/auth-vl-single.yml
+        # vmalert
+        - deployment/docker/rules/alerts-vlogs.yml
+        - deployment/docker/rules/alerts-health.yml
+        - deployment/docker/vlogs-example-alerts.yml
+        # alertmanager
+        - deployment/docker/alertmanager.yml
+      copy:
+        src: "inventory/cfg/{{ item }}.yml"
+        dest: "{{ inventory_dir }}/triere/cfg/vlogs/{{ item | replace('/', '-') }}"
+        mode: "0640"
+
+- name: Create Grafana dashboards dir  # noqa risky-file-permissions
+  file:
+    path: /etc/triere-vlogs/grafana/dashboards
+    state: directory
+
+- name: Copy dashboard into etc  # noqa risky-file-permissions
+  copy:
+    src: inventory/cfg/deployment/docker/provisioning/dashboards/dashboard.yml
+    dest: /etc/triere-vlogs/grafana/dashboards/dashboard.yml
+
+- name: Call nbw.oci.triere role for victorialogs deployment
+  loop: "{{ triere_vlogs__pods }}"
+  include_role:
+    name: nbw.oci.triere
+  vars:
+    triere_pods:
+      - pod: "vlogs/{{ item }}"
+        user: victorialogs
+
+- name: Update owner of the dashboards dir
+  file:
+    path: /etc/triere-vlogs/grafana/dashboards
+    owner: victorialogs
+    group: victorialogs
+    state: directory
+    recurse: true
+...

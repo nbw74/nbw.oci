@@ -1,0 +1,9 @@
+---
+triere_vlogs__pods:
+  - grafana
+  - vector
+  - victorialogs
+  - victoriametrics
+  - vmalert
+  - vmauth
+...
